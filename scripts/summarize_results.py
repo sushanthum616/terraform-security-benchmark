@@ -18,12 +18,6 @@ for scanner in scanners:
     text = meta.read_text(encoding="utf-8", errors="replace") if meta.exists() else ""
     durations[scanner] = next((line.split("=", 1)[1] for line in text.splitlines() if line.startswith("duration_seconds=")), "not recorded")
 all_cases = set().union(*(true[s] for s in scanners))
-lines = ["# Comparison summary", "", "This summary is generated from observed scanner output and the benchmark ground truth classifier.", "",
-         "| Metric | Checkov | Trivy | KICS |", "|---|---:|---:|---:|"]
-for scanner in scanners:
-    rate = len(true[scanner]) / len(cases) * 100
-    missed = ", ".join(sorted(set(cases) - true[scanner])) or "none"
-    lines.append(f"| Detection rate | {rate:.1f}% | " if scanner == "Checkov" else "")
 lines = ["# Comparison summary", "", "Generated from observed scanner output. Findings on corrected files are retained as possible false positives or additional valid findings.", "",
          "| Metric | Checkov | Trivy | KICS |", "|---|---:|---:|---:|",
          f"| Detection rate | {len(true['Checkov'])/12:.1%} | {len(true['Trivy'])/12:.1%} | {len(true['KICS'])/12:.1%} |",
@@ -40,4 +34,5 @@ lines = ["# Comparison summary", "", "Generated from observed scanner output. Fi
          "", "Classification is heuristic and must be manually reviewed before publication; scanner-specific additional findings are not treated as benchmark misses."]
 (ROOT / "results/normalized/comparison-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("Updated comparison summary")
+
 
